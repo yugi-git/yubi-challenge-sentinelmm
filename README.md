@@ -2,11 +2,11 @@
 
 **VIT × Yubi Engineering Campus Challenge | Problem 3**
 
-SentinelMM is a self-contained, deterministic market-making prototype with a price-time priority exchange, inventory-aware adaptive quoting, adversarial order flow, pretrade reservations, emergency risk reduction, and a local tournament leaderboard. All prices and money accounting use integer ticks/lots. The implementation is deliberately standard-library-only; no data downloads, API keys, model services, or network dependencies are needed to execute the local sample.
+SentinelMM is a self-contained, deterministic market-making prototype with a price-time priority exchange, inventory-aware adaptive quoting, adversarial order flow, pretrade reservations, emergency risk reduction, and a local tournament leaderboard. All prices and money accounting use integer ticks/lots. The implementation is deliberately standard-library-only; no data downloads, API keys, model services, or network dependencies are needed to execute the local sample. The dashboard streams a real-time synthetic market simulation; it does not consume live exchange data or execute real-money orders.
 
 ## Quick start
 
-Requires Python **3.13.5** (tested) and Make. From the repository root:
+Requires Python **3.13.5** (reference runtime) and Make. Native execution through Make was also verified on Python 3.14.5; the package metadata targets Python 3.13.x. No package installation is needed. From the repository root:
 
 ```sh
 make run
@@ -26,7 +26,7 @@ Optional one-command container build and execution (Docker must be installed):
 docker build -t sentinelmm:1.0 . && docker run --rm sentinelmm:1.0
 ```
 
-The Python base tag is pinned to a patch version; no third-party dependencies. Docker was unavailable in the development environment, so the image has not been built or timed there. A tag is mutable; pin its resolved image digest on the target system for immutable base-image reproducibility. The native run was measured at 2.04 seconds including tests, far below the 180-second requirement. A cold Docker pull depends on network speed.
+The Dockerfile uses `python:3.13.5-slim-bookworm`, runs the automated tests during image construction and executes the sample tournament at container startup. The candidate verified container execution on Apple M4 Pro (ARM64): 6,770 net P&L, zero detected invariant violations and 16,913 events/sec, matching the native sample standings. The v2 native `make run` completed in 2.19 seconds in the development environment. The base tag is version-pinned but mutable; immutable digest pinning and cold-build timing remain unverified. A cold image pull depends on network speed.
 
 ## Commands
 
@@ -34,7 +34,7 @@ The Python base tag is pinned to a patch version; no third-party dependencies. D
 |---|---|
 | `make run` | Test + end-to-end sample tournament |
 | `make test` | Unit, edge, adversarial and invariant tests |
-| `make benchmark` | 140 paired isolated runs plus 1×/10× arena scaling; writes `results/benchmark.json` |
+| `make benchmark` | 140 isolated strategy runs (35 paired comparisons per baseline) plus 1×/10× arena scaling; writes `results/benchmark.json` |
 | `make serve` | Start live leaderboard at http://127.0.0.1:8080; open the browser to begin the actual simulation |
 
 Custom workload (Linux/macOS):
@@ -46,9 +46,9 @@ PYTHONPATH=src python3 -m sentinelmm run --config config/default.json --scenario
 
 Scenarios: `normal`, `trend`, `toxic`, `crash`, `illiquid`, `volatile`, `mixed`. Config controls position/order limits, fee, initial cash, drawdown trigger and order-entry notional cap. A seed reproduces market data, fills, and P&L; wall-clock measurements vary. In the browser live mode the server deliberately paces events for visibility, not performance. Reloading shows current state; restart the server for another tournament.
 
-## Arena frontend v2
+## Live trading dashboard
 
-The enhanced browser terminal includes five session KPIs, responsive charts, actual resting order-book depth, the latest matched fills, risk utilization, execution fees, and a sortable-by-P&L leaderboard. Use the event slider to inspect past events, **Follow latest** to return to the newest snapshot, **Play replay** to animate recorded events, and **Export viewed history** to save JSON. Chart tabs change the displayed window. The UI never submits orders or changes the strategy. The `/state?since=N` endpoint sends only new snapshots (without `since`, it returns the complete history). All HTML/CSS/JS is local, with no CDN or added dependency. The displayed feed is synthetic, not exchange data. The order book represents remaining orders at the end of each event. The toxicity score is heuristic, not a calibrated probability.
+The enhanced browser terminal includes five session KPIs, responsive charts, actual resting order-book depth, the latest matched fills, risk utilization, execution fees, and a leaderboard ranked by net P&L. Use the event slider to inspect past events, **Follow latest** to return to the newest snapshot, **Play replay** to animate recorded events, and **Export viewed history** to save JSON. Chart tabs change the displayed window. The UI never submits orders or changes the strategy. The `/state?since=N` endpoint sends only new snapshots (without `since`, it returns the complete history). All HTML/CSS/JS is local, with no CDN or added dependency. The displayed feed is synthetic, not exchange data. The order book represents remaining orders at the end of each event. The toxicity score is heuristic, not a calibrated probability.
 
 The original strategy benchmark is unaffected by optional display telemetry; the benchmark uses `trace=False` and no callback. Browser replay uses the newer enriched snapshots. See `benchmarks/frontend-verification.txt` for v2 checks.
 
@@ -94,7 +94,7 @@ The fixed baseline uses a constant 3-tick half-spread; aggressive uses 1 tick. T
 - Drawdown threshold triggers a latched halt and cancel-all; only bounded IOC orders that strictly reduce existing exposure are permitted afterward. They can be partially filled or fail due to liquidity, and losses can exceed the trigger during gaps. It is not a guaranteed loss ceiling.
 - Cash reservation on normal buys; shorting bounded by position. The notional limit is a submission-time check, not a guarantee against subsequent market repricing. Emergency short cover can consume cash after a gap; no leverage/margin model is claimed.
 
-## Empirical evidence
+## Empirical benchmarks
 
 See [`benchmarks/benchmark.json`](benchmarks/benchmark.json), [`benchmarks/sample-run.txt`](benchmarks/sample-run.txt), and [`benchmarks/benchmark-run.txt`](benchmarks/benchmark-run.txt). `make benchmark` regenerates results. Held-out seeds: 101, 202, 303, 404, 505; seven synthetic regimes, 1,000 events each, four strategies evaluated separately on the same tapes. Shared-arena ranking is a separate experiment and reflects genuine price-time competition.
 
@@ -107,6 +107,32 @@ See [`benchmarks/benchmark.json`](benchmarks/benchmark.json), [`benchmarks/sampl
 
 SentinelMM beat fixed and A-S-inspired in 32/35 paired runs each, not every run (e.g., A-S-inspired has higher mean P&L in normal regime). P&L is marked at the final reference mid, net of execution fees; residual inventory is not assumed liquidated. Three-step markout is maker-side signed future-mid minus fill price, quantity-weighted, excluding unavailable future observations. Sharpe is mean/stdev of per-event equity returns on initial cash, unannualized; undefined if zero variance. Fill rate is passive maker executed lots divided by accepted posted lots. Timing is local event-processing latency including invariants, not network or exchange round-trip latency. See report for assumptions and scalability.
 
+### Shared-book tournament (seed 42, mixed regime, 1,000 events)
+
+| Rank | Agent | Net P&L (ticks × lots) | Final inventory | Max drawdown | Halted |
+|---:|---|---:|---:|---:|---|
+| 1 | SentinelMM | 6,770 | 0 | 390 | No |
+| 2 | A-S-inspired | -2,536 | 0 | 2,883 | Yes |
+| 3 | Fixed spread | -2,681 | 0 | 3,103 | Yes |
+| 4 | Aggressive | -2,766 | 0 | 2,969 | Yes |
+
+Native and Docker executions reproduced these standings. The local arena is distinct from the official Yubi tournament.
+
+### Native performance and scalability
+
+Candidate-reported benchmark environment: Apple M4 Pro (ARM64), 24 GiB RAM, macOS 27.2.1 (build 26B131), Python 3.14.5. All 23 automated tests passed in 0.192 seconds.
+
+| Metric | 1,000 events | 10,000 events |
+|---|---:|---:|
+| Elapsed time (s) | 0.042509 | 0.408988 |
+| Events/sec | 23,524.22 | 24,450.61 |
+| P50 latency (µs) | 36.667 | 38.000 |
+| P95 latency (µs) | 62.125 | 56.042 |
+| P99 latency (µs) | 93.125 | 69.292 |
+| Detected invariant violations | 0 | 0 |
+
+SentinelMM recorded no halts across the 35 isolated synthetic runs, with a mean three-step markout of 3.3405 ticks. These measurements characterize this simulator and workload, not live-market profitability or exchange latency. At higher order counts, reservation scans, cancel-all compaction and retained event history are expected bottlenecks; see [SUBMISSION.md](SUBMISSION.md) for proposed scaling improvements.
+
 ## Repository map
 
 - `src/sentinelmm/models.py`: domain models and risk config
@@ -115,6 +141,7 @@ SentinelMM beat fixed and A-S-inspired in 32/35 paired runs each, not every run 
 - `simulator.py`: causal adversarial tapes and tournament orchestration
 - `adapter.py`: transport-neutral official-tournament policy interface
 - `benchmark.py`, `dashboard.py`, `__main__.py`: evaluation, visualization, CLI
+- `src/sentinelmm/arena.html`: dependency-free trading dashboard and replay controls
 - `tests/`: executable tests, `config/`: risk parameters, `benchmarks/`: measured evidence
 - `SUBMISSION.md`: required engineering report; `docs/`: defense and submission handoff
 
@@ -124,4 +151,10 @@ The PDF confirms automatic participation but does not provide wire protocol, mar
 
 ## Submission
 
-Follow [`docs/SUBMISSION_HANDOFF.md`](docs/SUBMISSION_HANDOFF.md). Fill personal and repository details, verify the report word limit, run tests, resolve the Docker digest if possible, then freeze and submit the exact Git commit to the campus coordinator. Do not commit after the cutoff. The report's exact own-commit SHA cannot be embedded in that same commit without changing it; provide the exact SHA in the external handoff and follow coordinator guidance about this circular requirement.
+- **Challenge:** VIT × Yubi Engineering Campus Challenge
+- **Problem Statement:** Problem 3 – Adversarial Market-Making Agent
+- **Project:** SentinelMM
+- **Candidate:** Yugendhiran K
+- **Institution:** Vellore Institute of Technology, Vellore Campus
+
+The technical report, architectural decisions, empirical benchmarks, system invariants and AI assistance audit are documented in [SUBMISSION.md](SUBMISSION.md). Supporting evidence is available in [benchmarks/](benchmarks/), with additional design details in [docs/](docs/).
