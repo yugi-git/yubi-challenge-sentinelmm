@@ -1,0 +1,17 @@
+event   100 | as: +97 | sentinel: +0 | fixed: -167 | aggressive: -644
+event   200 | sentinel: +0 | as: -570 | aggressive: -816 | fixed: -2681
+event   300 | sentinel: +1699 | as: -2536 | fixed: -2681 | aggressive: -2766
+event   400 | sentinel: +3243 | as: -2536 | fixed: -2681 | aggressive: -2766
+event   500 | sentinel: +3274 | as: -2536 | fixed: -2681 | aggressive: -2766
+event   600 | sentinel: +3206 | as: -2536 | fixed: -2681 | aggressive: -2766
+event   700 | sentinel: +4170 | as: -2536 | fixed: -2681 | aggressive: -2766
+event   800 | sentinel: +4909 | as: -2536 | fixed: -2681 | aggressive: -2766
+event   900 | sentinel: +5937 | as: -2536 | fixed: -2681 | aggressive: -2766
+event  1000 | sentinel: +6770 | as: -2536 | fixed: -2681 | aggressive: -2766
+
+Rank  Agent          P&L   Inventory   Drawdown  Halted
+   1  sentinel       6770           0        390  False
+   2  as            -2536           0       2883  True
+   3  fixed         -2681           0       3103  True
+   4  aggressive    -2766           0       2969  True
+17,218 events/s | invariant violations: 0 | report: results/arena.html

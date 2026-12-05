@@ -1,0 +1,7 @@
+ProductName:		macOS
+ProductVersion:		27.2.1
+BuildVersion:		26B131
+arm64
+Python 3.14.5
+Apple M4 Pro
+25769803776

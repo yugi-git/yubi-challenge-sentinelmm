@@ -1,0 +1,84 @@
+python3 -m sentinelmm benchmark
+{
+  "summary": {
+    "sentinel": {
+      "mean_pnl": 8898.14,
+      "mean_drawdown": 423.23,
+      "profitable_runs": 34,
+      "runs": 35,
+      "halts": 0,
+      "mean_markout_3_ticks": 3.3405
+    },
+    "fixed": {
+      "mean_pnl": 1400.26,
+      "mean_drawdown": 2648.49,
+      "profitable_runs": 15,
+      "runs": 35,
+      "halts": 25,
+      "mean_markout_3_ticks": 1.4383
+    },
+    "as": {
+      "mean_pnl": 1442.4,
+      "mean_drawdown": 2232.14,
+      "profitable_runs": 11,
+      "runs": 35,
+      "halts": 22,
+      "mean_markout_3_ticks": 1.4054
+    },
+    "aggressive": {
+      "mean_pnl": -2538.91,
+      "mean_drawdown": 3090.57,
+      "profitable_runs": 1,
+      "runs": 35,
+      "halts": 34,
+      "mean_markout_3_ticks": -0.5716
+    }
+  },
+  "paired": {
+    "fixed": {
+      "mean_delta": 7497.89,
+      "wins": 32,
+      "pairs": 35,
+      "descriptive_normal_95_interval": [
+        4619.1,
+        10376.67
+      ]
+    },
+    "as": {
+      "mean_delta": 7455.74,
+      "wins": 32,
+      "pairs": 35,
+      "descriptive_normal_95_interval": [
+        4695.13,
+        10216.35
+      ]
+    },
+    "aggressive": {
+      "mean_delta": 11437.06,
+      "wins": 35,
+      "pairs": 35,
+      "descriptive_normal_95_interval": [
+        8900.85,
+        13973.27
+      ]
+    }
+  },
+  "scale": {
+    "1000": {
+      "elapsed_seconds": 0.041717,
+      "steps_per_second": 23971.16,
+      "event_p50_us": 36.583,
+      "event_p95_us": 62.042,
+      "event_p99_us": 90.166,
+      "invariant_violations": 0
+    },
+    "10000": {
+      "elapsed_seconds": 0.40182,
+      "steps_per_second": 24886.79,
+      "event_p50_us": 37.167,
+      "event_p95_us": 55.125,
+      "event_p99_us": 64.125,
+      "invariant_violations": 0
+    }
+  }
+}

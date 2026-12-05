@@ -1,0 +1,5 @@
+Frontend v2 verification:
+23 unittest tests passed; seed-42 sample P&L unchanged (SentinelMM +6770, AS -2536, fixed -2681, aggressive -2766); zero checked invariant violations.
+Browser Chromium with set_content: recorded replay, slider, follow latest, play/pause, chart-window controls, JSON export, 390px viewport without horizontal page overflow passed.
+Actual local HTTP via urllib: incremental offsets, ordered 150-event sequence, complete flag, no error, enriched book telemetry passed.
+Browser live renderer with actual endpoint response bridged into fetch: completed at event 150 without JS errors. Direct browser file/localhost navigation blocked by environment policy; native HTTP API and browser rendering tested separately. Docker remains unverified. No official tournament or live exchange connection.

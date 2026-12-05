@@ -1,0 +1,48 @@
+python3 -m unittest discover -s tests -v
+test_html_contains_embedded_replay_and_escapes_script (test_dashboard.DashboardTests.test_html_contains_embedded_replay_and_escapes_script) ... ok
+test_trace_is_read_only_and_consistent (test_dashboard.DashboardTests.test_trace_is_read_only_and_consistent) ... ok
+test_cancel_compaction (test_exchange.ExchangeTests.test_cancel_compaction) ... ok
+test_cash_and_notional (test_exchange.ExchangeTests.test_cash_and_notional) ... ok
+test_duplicate_replay_and_conflict (test_exchange.ExchangeTests.test_duplicate_replay_and_conflict) ... ok
+test_fee_conservation (test_exchange.ExchangeTests.test_fee_conservation) ... ok
+test_halt_and_reduction_regression (test_exchange.ExchangeTests.test_halt_and_reduction_regression) ... ok
+test_invalid_values (test_exchange.ExchangeTests.test_invalid_values) ... ok
+test_ioc_residual_does_not_rest (test_exchange.ExchangeTests.test_ioc_residual_does_not_rest) ... ok
+test_opposite_reservations (test_exchange.ExchangeTests.test_opposite_reservations) ... ok
+test_pending_reservation (test_exchange.ExchangeTests.test_pending_reservation) ... ok
+test_post_only_cross_self_trade_and_cancel_permissions (test_exchange.ExchangeTests.test_post_only_cross_self_trade_and_cancel_permissions) ... ok
+test_price_time_partial (test_exchange.ExchangeTests.test_price_time_partial) ... ok
+test_rejected_replay_stays_rejected (test_exchange.ExchangeTests.test_rejected_replay_stays_rejected) ... ok
+test_adapter_idempotent_and_ordered (test_strategy.StrategyTests.test_adapter_idempotent_and_ordered) ... ok
+test_adversarial_and_unseen_seeds (test_strategy.StrategyTests.test_adversarial_and_unseen_seeds) ... ok
+test_empty_side_liquidity (test_strategy.StrategyTests.test_empty_side_liquidity) ... ok
+test_halt_and_horizon (test_strategy.StrategyTests.test_halt_and_horizon) ... ok
+test_high_fee_and_low_limits (test_strategy.StrategyTests.test_high_fee_and_low_limits) ... ok
+test_inventory_skew_and_limits (test_strategy.StrategyTests.test_inventory_skew_and_limits) ... ok
+test_seed_determinism_excluding_wall_clock (test_strategy.StrategyTests.test_seed_determinism_excluding_wall_clock) ... ok
+test_snapshot_validation (test_strategy.StrategyTests.test_snapshot_validation) ... ok
+test_toxicity_reacts_causally (test_strategy.StrategyTests.test_toxicity_reacts_causally) ... ok
+
+----------------------------------------------------------------------
+Ran 23 tests in 0.397s
+
+OK
+python3 -m sentinelmm run --live
+event   100 | as: +97 | sentinel: +0 | fixed: -167 | aggressive: -644
+event   200 | sentinel: +0 | as: -570 | aggressive: -816 | fixed: -2681
+event   300 | sentinel: +1699 | as: -2536 | fixed: -2681 | aggressive: -2766
+event   400 | sentinel: +3243 | as: -2536 | fixed: -2681 | aggressive: -2766
+event   500 | sentinel: +3274 | as: -2536 | fixed: -2681 | aggressive: -2766
+event   600 | sentinel: +3206 | as: -2536 | fixed: -2681 | aggressive: -2766
+event   700 | sentinel: +4170 | as: -2536 | fixed: -2681 | aggressive: -2766
+event   800 | sentinel: +4909 | as: -2536 | fixed: -2681 | aggressive: -2766
+event   900 | sentinel: +5937 | as: -2536 | fixed: -2681 | aggressive: -2766
+event  1000 | sentinel: +6770 | as: -2536 | fixed: -2681 | aggressive: -2766
+
+Rank  Agent          P&L   Inventory   Drawdown  Halted
+   1  sentinel       6770           0        390  False
+   2  as            -2536           0       2883  True
+   3  fixed         -2681           0       3103  True
+   4  aggressive    -2766           0       2969  True
+6,424 events/s | invariant violations: 0 | report: results/arena.html
+Wall seconds: 2.19

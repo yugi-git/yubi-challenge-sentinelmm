@@ -1,0 +1,8 @@
+{
+  "position_limit": 60,
+  "order_limit": 12,
+  "max_drawdown": 2500,
+  "initial_cash": 1000000,
+  "fee_per_lot": 1,
+  "max_notional": 1500000
+}
